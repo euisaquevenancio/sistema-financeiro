@@ -1,4 +1,4 @@
-const APP_VERSION = "6.1.2";
+const APP_VERSION = "6.1.3";
 function preferenceSwitch(label, checked, handler){return `<label class="preference-switch"><input type="checkbox" role="switch" aria-label="${esc(label)}" ${checked?"checked":""} onchange="${handler}(this.checked)"><span class="switch-track" aria-hidden="true"></span></label>`}
 const versionLabel=document.getElementById("app-version");
 versionLabel.querySelector(".version-full").textContent=`Versão ${APP_VERSION}`;
