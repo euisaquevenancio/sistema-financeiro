@@ -1,4 +1,4 @@
-const collections=['categories','people','methods','items','savings','recurrences','goals','objectives'];let lastSync='',fileError='',queue=Promise.resolve(),snapshot=structuredClone(db),connected=false;
+const collections=['categories','people','methods','items','savings','recurrences','goals','objectives'];let lastSync='',fileError='',queue=Promise.resolve(),snapshot=JSON.parse(JSON.stringify(db)),connected=false;
 const clone=x=>JSON.parse(JSON.stringify(x));
 function clean(d){if(!d||typeof d!=='object')throw Error('Documento inválido');d=clone(d);delete d.plans;delete d.places;for(const x of Array.isArray(d.savings)?d.savings:[]){delete x.places;delete x.place}return d}
 function parseFile(raw){let d;try{d=JSON.parse(raw)}catch{throw Error('O documento não possui uma estrutura JSON válida.')}d=clean(d);if(!d||d.version!==1)throw Error('Versão inválida. Utilize version: 1.');d.theme??='light';d.savings??=[];d.recurrences??=[];d.goals??=[];d.objectives??=[];for(const k of collections){if(!Array.isArray(d[k]))throw Error('Lista ausente ou inválida: '+k);let ids=new Map();for(const x of d[k]){if(!x||typeof x.id!=='string'||!/^[\w-]+$/.test(x.id))throw Error('Identificador inválido em '+k);if(ids.has(x.id)&&canonical(ids.get(x.id))!==canonical(x))throw Error('Conflito de ID '+x.id+' em '+k);ids.set(x.id,x)}d[k]=[...ids.values()]}for(const x of [...d.items,...d.savings]){let t='O registro "'+x.title+'" ';if(!x.title?.trim())throw Error('Informe o título do registro '+x.id);if(!Number.isSafeInteger(x.value)||x.value<=0)throw Error(t+'possui valor inválido. Informe centavos positivos.');if(!validDate(x.date))throw Error(t+'possui data inválida. Use AAAA-MM-DD.');if(x.status==='Realizado'&&!validDate(x.done))throw Error(t+'precisa de uma data de realização.');for(const k of d.items.includes(x)?['categories','people','methods']:['people'])if(!d[k].some(y=>y.id===x[k]))throw Error(t+'possui vínculo inexistente em '+k+'.')}return validate(d)}
@@ -8,9 +8,9 @@ function downloadText(name,raw){let a=document.createElement('a');a.href=URL.cre
 const stamp=()=>new Date().toISOString().replace(/[:.]/g,'-');
 function mergeBase(base,others){let d=clone(base);for(const other of others)for(const k of [...collections,'banks','transfers'])for(const x of other[k]||[]){let old=d[k].find(y=>y.id===x.id);if(!old)d[k].push(clone(x));else if(canonical(old)!==canonical(x))throw Error('Conflito no identificador '+x.id+'. Nenhum dado foi sobrescrito.')}return validate(d)}
 // Central keyboard registry and contextual modal handling.
-const shortcutsEnabled=()=>(db.preferences?.shortcuts??(localStorage.getItem('financas-shortcuts')!=='off'));
+const shortcutsEnabled=()=>(db.preferences?.shortcuts??(readDevicePreference('financas-shortcuts')!=='off'));
 const setShortcuts=v=>{db.preferences.shortcuts=v;save()};
-const topDialog=()=>[...document.querySelectorAll('dialog[open]')].at(-1);
+const topDialog=()=>[...document.querySelectorAll('dialog[open]')].slice(-1)[0];
 const swalActive=()=>!!window.Swal?.isVisible?.()&&!document.querySelector('.swal2-toast');
 const freeContext=()=>connected&&!topDialog()&&!swalActive()&&!busyCount;
 const formActive=()=>topDialog()?.querySelector('form');
@@ -23,7 +23,7 @@ async function dismissDialog(d){if(!d?.open||busyCount||dismissing)return;dismis
 document.addEventListener('cancel',e=>{if(e.target===modal||e.target.classList.contains('shortcut-dialog')){e.preventDefault();dismissDialog(e.target)}else if(busyCount)e.preventDefault()},true);
 function searchField(){return [...document.querySelectorAll('#main input:not(.combo-input)')].find(e=>/pesquis|busc/i.test(e.placeholder||'')&&!e.disabled)}
 function focusSearch(){let e=searchField();e?.focus();e?.select()}
-function submitActive(){let f=formActive();if(f&&!busyCount&&!swalActive()){activeCombo?.close();f.requestSubmit()}}
+function submitActive(){let f=formActive();if(f&&!busyCount&&!swalActive()){activeCombo?.close();requestFormSubmit(f)}}
 function importShortcut(){if(page!=='Configurações'){page='Configurações';render()}document.getElementById('importFile')?.click()}
 const shortcuts=[
  {keys:'Ctrl + S',category:'Formulários',desc:'Salvar formulário',match:e=>(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='s',when:()=>!!formActive()&&!swalActive()&&!busyCount,run:submitActive},

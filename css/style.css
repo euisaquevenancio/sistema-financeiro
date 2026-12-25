@@ -519,3 +519,38 @@ body>aside{overflow-y:auto;overscroll-behavior:contain}
 
 /* v6.1.3 — shared navigation and savings presentation */
 .kanban-period-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex:1 1 340px;margin:0;min-width:0}.kanban-period-toolbar .period-arrows{display:flex;align-items:center;gap:7px;flex-shrink:0}.period-label{text-transform:none}.period-label::first-letter{text-transform:uppercase}.kanban-period-toolbar .period-label{flex:1;text-align:center;white-space:nowrap}.notify-layout .notify-time>span{display:inline-flex;align-items:center;gap:9px}.notify-layout .notify-time>span i{flex-shrink:0}.savingchart-modern{position:relative;padding:12px 8px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 4%,var(--panel)),var(--panel));box-sizing:border-box;min-height:250px}.savingchart-modern:has(#savingMain){min-height:310px}.savingchart-modern canvas{max-width:100%}@media(max-width:480px){.kanban-period-toolbar{flex-basis:100%;gap:8px}.kanban-period-toolbar .period-label{white-space:normal}.notify-layout .notify-form button,.notify-layout #notify-send{width:100%}.savingchart-modern{padding:6px;min-height:240px}}
+
+/* v6.1.4 — controles nativos e acessíveis em dispositivos de toque */
+html.native-controls select:not(.combo-native):not(.swal2-container *) {
+  -webkit-appearance:menulist;
+  appearance:auto;
+  cursor:pointer;
+  pointer-events:auto;
+  background-image:none;
+  text-overflow:ellipsis;
+}
+html.touch-controls input:not([type=checkbox]):not([type=radio]):not([type=file]),
+html.touch-controls select,
+html.touch-controls textarea {
+  font-size:16px!important;
+}
+html.touch-controls select:not(.combo-native):not(.swal2-container *),
+html.touch-controls input:is([type=date],[type=month],[type=time]):not(.swal2-container *) {
+  min-height:44px;
+  line-height:normal;
+  max-width:100%;
+}
+html.touch-controls :is(input[type=date],input[type=month],input[type=time])::-webkit-date-and-time-value {
+  text-align:left;
+  min-width:0;
+}
+html.touch-controls dialog:not(.swal2-popup) {
+  max-height:calc(100vh - 24px);
+  max-height:calc(var(--touch-viewport-height,100dvh) - 24px);
+  overflow:auto;
+  -webkit-overflow-scrolling:touch;
+}
+html.touch-controls dialog[open]:not(.key-closing) { animation:none; }
+html.touch-controls dialog .fields { min-width:0; }
+html.touch-controls .ticket select { min-width:0; }
+input[data-date-fallback] { font-variant-numeric:tabular-nums; }
